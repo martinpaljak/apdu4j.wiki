@@ -3,13 +3,13 @@ A `RemoteTerminal` represents something akin to an [EMV terminal](https://www.go
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
 
-Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer acts as the "server" after establishing the connection.
+Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer (CmdlineRemoteTerminalClient) acts as the "server" after establishing the connection (RemoteTerminal sends commands)
 
 For Java, three interesting classes are provided:
-  - JSONCardTerminal - a CardTerminal that can be used as any other CardTerminal after successful initialization
-  - SocketTransport - a simple JSON message transport built on (SSL)Socket-s
-  - RemoteTerminal - implementation of the protocol in Java, as seen from the server side
-  - CmdlineRemoteTerminalClient - a commandline implementation of RemoteTerminalClient
+  - `SocketTransport` - a simple JSON message transport built on (SSL)Socket-s
+  - `RemoteTerminal` - implementation of the protocol in Java, as seen from the server side
+    - `JSONCardTerminal` - a `CardTerminal` that can be used as any other CardTerminal after successful initialization
+  - CmdlineRemoteTerminalClient - a commandline implementation of the protocol
 
 
 ## SocketTransport
