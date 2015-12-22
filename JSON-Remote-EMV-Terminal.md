@@ -24,7 +24,7 @@ t.message("Bye!");
 
 Sample use from client side (CmdlineRemoteTerminalClient):
 ```sh
-java -jar apdu4j.jar -connect host:port -d
+$ java -jar apdu4j.jar -connect host:port -d
 # Welcome!
 SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
 SCardBeginTransaction("A Card Reader Name 01 00")
