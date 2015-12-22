@@ -28,7 +28,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Message: START
   * NB! This message has no response!
-  * `{"cmd":"START","lang"="et"}`
+  * `{"cmd":"START","lang"="et","platform":"x86_64 GNU/Linux"}`
 
 ### Message: STOP
   * NB! This message has no response!
