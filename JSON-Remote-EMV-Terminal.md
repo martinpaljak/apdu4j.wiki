@@ -41,6 +41,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 ### General rules
   * After successfully connecting on the transport layer, a client MAY send a START message, that MAY contain useful information (like client language, operating system etc) that SHOULD be used for customizing the experience.
   * Any party MAY close the underlying transport connection at any time but SHOULD inform the other side by sending a STOP message beforehand
+    * Any command may get a STOP response
   * Every message except START and STOP must have a response
   * Command messages have `cmd` field that contains the command verb in all CAPS.
   * The unique `id` field, which MUST be present in all of commands must be echoed back to the server
@@ -53,29 +54,30 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Message: STOP
   * NB! This message has no response!
+  * NB! This may be the response to ANY message from either client or server!
   * `{"cmd":"STOP","message":"Sudden shutdown"}`
 
 ### Command: CARD
-  * Requests a card entry from the terminal, if not yet present
+  * Requests a card entry from the terminal, if not yet present (CardTerminal#waitForCardPresent())
   * `{"cmd":"CARD"}`
   * `{"CARD":"OK"}`
 
 ### Command: CONNECT
-  * Connects to a card
+  * Connects to a card (CardTerminal#connect())
   * `{"cmd":"CONNECT", "protocol":"*"}` where protocol is one of `T=0`, `T=1`, `*` (T=1 or T=0)
   * `{"CONNECT":"OK","atr":"XX..YY","protocol":"T=0","reader":"Some Name"}`
 
 ### Command: DISCONNECT
-  * Connects to a card
+  * Disconnects from a card (Card#disconnect())
   * Action can be one of `leave`, `reset` or `eject`, with `reset` being the default
   * `{"cmd":"DISCONNECT", "action":"leave"}`
   * `{"DISCONNECT":"OK"}`
 
 ### Command: APDU
-  * Trancieves an APDU command with the connected card
+  * Trancieves an APDU command with the connected card (CardChannel#transmit())
   * `{"cmd":"APDU", "bytes":"XX..YY"}`
   * OK: `{"APDU":"OK","bytes":"XX..YY"}`
-  * NOK: `{"APDU":"NOK","ERROR":"SCARD_E_SOMETHING"}` where ERROR is a description of what went wrong. Could be a SCard API error symbolic or something similar.
+  * NOK: `{"APDU":"NOK","ERROR":"SCARD_E_SOMETHING"}` where ERROR is a description of what went wrong. Could be a SCard API error (numeric or symbolic), Java exception message or something similar. Not supposed to be parsed.
 
 ### Command: MESSAGE
   * Displays a message to the user
@@ -95,7 +97,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
   * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result of the VERIFY command
 
 ### Command: DECRYPT
-  * Decrypts the payload and securely presents to the user. Implementation specific.
+  * Decrypts the payload and securely presents to the user. Implementation details are implementation specific.
   * `{"cmd":"DECRYPT","payload":"XX..YY","message":"Do you authenticate with PIN1?"}`
   * OK: `{"DECRYPT":"OK"}`
 
