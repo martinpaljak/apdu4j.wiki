@@ -22,7 +22,7 @@ ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304"
 t.message("Bye!");
 ```
 
-Sample use from client side:
+Sample use from client side (CmdlineRemoteTerminalClient):
 ```sh
 java -jar apdu4j.jar -connect host:port -d
 # Welcome!
