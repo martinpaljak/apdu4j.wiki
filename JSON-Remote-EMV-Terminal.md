@@ -1,0 +1,79 @@
+## RemoteTerminal JSON protocol
+The RemoteTerminal represents something akin to an EMV terminal: it is a hypothetical device that has a smart card reader capable trancieving APDU-s, (secure) PIN entry capability, a display and a few extra buttons (most commonly green/yellow/red with functionality as described in EMV book 4 chapter 7).
+
+RemoteTerminal is built on the **RemoteTerminal JSON protocol** (specified below), that is similar to JSON-RPC in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
+
+Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer acts as the "server" after establishing the connection.
+
+For Java, three interesting classes are provided:
+  - JSONCardTerminal - a CardTerminal that can be used as any other CardTerminal after successful initialization
+  - SocketTransport - a simple JSON message transport built on (SSL)Socket-s
+  - RemoteTerminal - implementation of the protocol in Java, as seen from the server side
+  - CmdlineRemoteTerminalClient - a commandline implementation of RemoteTerminalClient
+
+
+## SocketTransport
+Based on the [NativeMessaging protocol from Chrome](https://developer.chrome.com/extensions/nativeMessaging#native-messaging-host-protocol) (but uses big endian uint32 as is common in network protocols)
+Messages bigger than 1024 bytes are rejected by this transport and the transport is closed.
+
+## JSON protocol
+### General rules
+  * After successfully connecting on the transport layer, a client MAY send a START message, that MAY contain useful information (like client language, operating system etc) that SHOULD be used for customizing the experience.
+  * Any party MAY close the underlying transport connection at any time but SHOULD inform the other side by sending a STOP message beforehand
+  * Every message except START and STOP must have a response
+  * Command messages have `cmd` field that contains the command verb in all CAPS.
+  * The unique `id` field, which MUST be present in all of commands must be echoed back to the server
+  * Successful response is `<command>:"OK"` with additional fields as specified below
+  * Failure is indicated with `<command>:"NOK"` with additional information in `ERROR` field as a string
+
+### Command: START
+  * NB! This command has no response!
+  * `{"cmd":"START","lang"="et"}`
+
+### Command: STOP
+  * NB! This command has no response!
+  * `{"cmd":"STOP","message"="Sudden shutdown"}`
+
+### Command: CARD
+  * Requests a card entry from the terminal, if not yet present
+  * `{"cmd":"CARD"}`
+  * `{"CARD":"OK"}`
+
+### Command: CONNECT
+  * Connects to a card
+  * `{"cmd":"CONNECT", "protocol":"*"}` where protocol is one of `T=0`, `T=1`, `*` (T=1 or T=0)
+  * `{"CONNECT":"OK","atr":"XX..YY","protocol":"T=0","reader":"Some Name"}`
+
+### Command: DISCONNECT
+  * Connects to a card
+  * Action can be one of `leave`, `reset` or `eject`, with `reset` being the default
+  * `{"cmd":"DISCONNECT", "action":"leave"}`
+  * `{"DISCONNECT":"OK"}`
+
+### Command: APDU
+  * Trancieves an APDU command with the connected card
+  * `{"cmd":"APDU", "bytes":"XX..YY"}`
+  * OK: `{"APDU":"OK","bytes":"XX..YY"}`
+  * NOK: `{"APDU":"NOK","ERROR":"SCARD_E_SOMETHING"}` where ERROR is a description of what went wrong. Could be a SCard API error symbolic or something similar.
+
+### Command: MESSAGE
+  * Displays a message to the user
+  * `{"cmd":"MESSAGE", "text":"Hello World!"}`
+  * `{"MESSAGE":"OK"}`
+
+### Command: DIALOG
+  * Displays a dialog message to the user and responds with the pressed button
+  * Button can be one of `green`, `red`, `yellow`
+  * `{"cmd":"DIALOG", "text":"Do you want to continue?"}`
+  * `{"DIALOG":"OK","button":"green"}`
+
+### Command: VERIFY
+  * Verifies a PIN code with ISO VERIFY. When secure PIN entry is used, the client is assumed to be aware of the right PIN format.
+  * `{"cmd":"VERIFY","p2":1,"message":"Do you authenticate with PIN1?"}`
+  * OK: `{"VERIFY":"OK"}`
+  * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result of the VERIFY command
+
+### Command: DECRYPT
+  * Decrypts the payload and securely presents to the user. Implementation specific.
+  * `{"cmd":"DECRYPT","payload":"XX..YY","message":"Do you authenticate with PIN1?"}`
+  * OK: `{"DECRYPT":"OK"}`
