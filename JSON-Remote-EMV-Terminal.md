@@ -13,7 +13,7 @@ For Java, three interesting classes are provided:
 
 Sample use from server side:
 ```java
-Socket s = ...
+Socket s = server.accept();
 RemoteTerminal t = new RemoteTerminal(new SocketTransport(s));
 t.message("Welcome!");
 CardTerminal ct = t.getCardTerminal();
