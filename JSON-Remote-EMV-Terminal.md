@@ -28,11 +28,11 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Message: START
   * NB! This message has no response!
-  * `{"cmd":"START","lang"="et","platform":"x86_64 GNU/Linux"}`
+  * `{"cmd":"START","lang":"et","platform":"x86_64 GNU/Linux"}`
 
 ### Message: STOP
   * NB! This message has no response!
-  * `{"cmd":"STOP","message"="Sudden shutdown"}`
+  * `{"cmd":"STOP","message":"Sudden shutdown"}`
 
 ### Command: CARD
   * Requests a card entry from the terminal, if not yet present
