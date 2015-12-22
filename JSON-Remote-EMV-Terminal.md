@@ -8,7 +8,7 @@ Intended use of the RemoteTerminal is centralized solutions (think: card persona
 For Java, three interesting classes are provided:
   - `SocketTransport` - a simple JSON message transport built on (SSL)Socket-s
   - `RemoteTerminal` - implementation of the protocol in Java, as seen from the server side
-    - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps
+    - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
   - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
 
 
