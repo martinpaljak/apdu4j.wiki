@@ -14,7 +14,7 @@ For Java, three interesting classes are provided:
 
 ## SocketTransport
 Based on the [NativeMessaging protocol from Chrome](https://developer.chrome.com/extensions/nativeMessaging#native-messaging-host-protocol) (but uses big endian uint32 as is common in network protocols)
-Messages bigger than 1024 bytes are rejected by this transport and the transport is closed.
+Messages bigger than 1024 bytes are rejected by this implementation and the socket is closed.
 
 ## JSON protocol
 ### General rules
