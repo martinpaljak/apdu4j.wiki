@@ -26,12 +26,12 @@ Messages bigger than 1024 bytes are rejected by this transport and the transport
   * Successful response is `<command>:"OK"` with additional fields as specified below
   * Failure is indicated with `<command>:"NOK"` with additional information in `ERROR` field as a string
 
-### Command: START
-  * NB! This command has no response!
+### Message: START
+  * NB! This message has no response!
   * `{"cmd":"START","lang"="et"}`
 
-### Command: STOP
-  * NB! This command has no response!
+### Message: STOP
+  * NB! This message has no response!
   * `{"cmd":"STOP","message"="Sudden shutdown"}`
 
 ### Command: CARD
