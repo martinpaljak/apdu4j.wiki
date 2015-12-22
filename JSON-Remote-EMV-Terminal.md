@@ -80,3 +80,4 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ## See also
   * https://voicecom.ee/media/filer_public/2013/01/22/vcomt2appl_posxml_71_std.pdf
+  * http://www.ellore.ee/posxml-integration/
