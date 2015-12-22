@@ -1,7 +1,7 @@
 ## RemoteTerminal JSON protocol
 A `RemoteTerminal` represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is a hypothetical device that has a smart card reader capable trancieving APDU-s, (secure) PIN entry capability, a display and a few extra buttons (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)).
 
-RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlie to [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
+RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
 
 Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer acts as the "server" after establishing the connection.
 
