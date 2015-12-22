@@ -11,6 +11,27 @@ For Java, three interesting classes are provided:
     - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
   - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
 
+Sample use from server side:
+```java
+Socket s = ...
+RemoteTerminal t = new RemoteTerminal(new SocketTransport(s));
+t.message("Welcome!");
+CardTerminal ct = t.getCardTerminal();
+Card c = ct.connect("*"); 
+ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
+t.message("Bye!");
+```
+
+Sample use from client side:
+```sh
+java -jar apdu4j.jar -connect host:port -d
+# Welcome!
+SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
+SCardBeginTransaction("A Card Reader Name 01 00")
+A>> T=1 (4+000) 01020304
+A<< (0000+2) (90ms) 9000
+# Bye!
+```
 
 ## SocketTransport
 Based on the [NativeMessaging protocol from Chrome](https://developer.chrome.com/extensions/nativeMessaging#native-messaging-host-protocol) (but uses big endian uint32 as is common in network protocols)
