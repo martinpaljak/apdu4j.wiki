@@ -92,7 +92,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Command: VERIFY
   * Verifies a PIN code with ISO VERIFY. When secure PIN entry is used, the client is assumed to be aware of the right PIN format.
-  * `{"cmd":"VERIFY","p2":1,"message":"Do you authenticate with PIN1?"}`
+  * `{"cmd":"VERIFY","p2":1,"text":"Do you authenticate with PIN1?"}`
   * OK: `{"VERIFY":"OK"}`
   * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result of the VERIFY command
 
