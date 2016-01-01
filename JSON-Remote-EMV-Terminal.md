@@ -6,8 +6,8 @@ RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), t
 Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer (CmdlineRemoteTerminalClient) acts as the "server" after establishing the connection (RemoteTerminal sends commands)
 
 For Java, three interesting classes are provided:
-  - `SocketTransport` - a simple JSON message transport built on (SSL)Socket-s
-  - `RemoteTerminal` - implementation of the protocol in Java, as seen from the server side
+  - [`SocketTransport`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/SocketTransport.html) - a simple JSON message transport built on (SSL)Socket-s
+  - [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) - implementation of the protocol in Java, as seen from the server side
     - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
   - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
 
