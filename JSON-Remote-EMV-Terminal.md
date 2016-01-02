@@ -3,13 +3,16 @@ A `RemoteTerminal` represents something akin to an [EMV terminal](https://www.go
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
 
-Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer (CmdlineRemoteTerminalClient) acts as the "server" after establishing the connection (RemoteTerminal sends commands)
+Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer (CmdlineRemoteTerminalClient) acts as the "server" after establishing the connection (RemoteTerminal sends commands). For a sample server, have a look at [esteid.org](https://esteid.org/news/)
 
 For Java, three interesting classes are provided:
   - [`SocketTransport`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/SocketTransport.html) - a simple JSON message transport built on (SSL)Socket-s
   - [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) - implementation of the protocol in Java, as seen from the server side
     - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
   - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
+
+For Python, a small client is provided with pyscard and curses support:
+  - remote-terminal.py
 
 Sample use from server side:
 ```java
