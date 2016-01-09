@@ -1,14 +1,16 @@
 ## RemoteTerminal JSON protocol
-A `RemoteTerminal` represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is a hypothetical device that has a smart card reader capable of exchanging APDU-s, (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
+A [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is an abstract device that has a smart card (either contact or contactless) reader capable of exchanging APDU-s, (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
 
-Intended use of the RemoteTerminal is centralized solutions (think: card personalization) where the connecting client computer (CmdlineRemoteTerminalClient) acts as the "server" after establishing the connection (RemoteTerminal sends commands). For a sample server, have a look at [esteid.org](https://esteid.org/news/)
+Intended use of the RemoteTerminal is centralized solutions (think: card personalization). For a sample server, have a look at [esteid.org](https://esteid.org/news/)
 
-For Java, three interesting classes are provided:
-  - [`SocketTransport`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/SocketTransport.html) - a simple JSON message transport built on (SSL)Socket-s
+For Java, a few interesting classes are provided:
   - [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) - implementation of the protocol in Java, as seen from the server side
     - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
+  - [`SocketTransport`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/SocketTransport.html) - a simple JSON message transport built on (SSL)Socket-s
+  - [`RemoteTerminalServer`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminalServer.html) - a threaded HTTP server that implements JSON messaging.
+   - [`RemoteTerminalThread`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminalThread.html) - extend this `Runnable` class to implement a synchronous session with the remote terminal
   - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
 
 For Python, a small client is provided with pyscard and curses support:
@@ -27,14 +29,12 @@ class Worker extends RemoteTerminalThread {
         t.message("Bye!");
     }
 }
-```
 
-```java
 RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
 server.start();
 ```
 
-Sample use from server side (SocketTransport):
+Or simpler SocketTransport:
 ```java
 Socket s = server.accept();
 RemoteTerminal t = new RemoteTerminal(new SocketTransport(s));
@@ -44,6 +44,8 @@ Card c = ct.connect("*");
 ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
 t.message("Bye!");
 ```
+
+#### Sample use from client side
 
 Sample use from client side (CmdlineRemoteTerminalClient):
 ```sh
@@ -56,26 +58,38 @@ A<< (0000+2) (90ms) 9000
 # Bye!
 ```
 
+```sh
+$ java -jar apdu4j.jar -connect https://esteid.org/update/ -d
+# Welcome!
+SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
+SCardBeginTransaction("A Card Reader Name 01 00")
+A>> T=1 (4+000) 01020304
+A<< (0000+2) (90ms) 9000
+# Bye!
+```
+
+
 ## SocketTransport
 Based on the [NativeMessaging protocol from Chrome](https://developer.chrome.com/extensions/nativeMessaging#native-messaging-host-protocol) (but uses big endian uint32 as is common in network protocols)
 Messages bigger than 1024 bytes are rejected by this implementation and the socket is closed.
 
 ## JSON protocol
 ### General rules
-  * After successfully connecting on the transport layer, a client MAY send a START message, that MAY contain useful information (like client language, operating system etc) that SHOULD be used for customizing the experience.
+  * Both client and server send messages. Some messages are commands. Only server sends commands.
+  * After successfully connecting on the transport layer, a client MUST send a START message, that MAY contain useful information (like client language, operating system etc) that SHOULD be used for customizing the experience.
   * Any party MAY close the underlying transport connection at any time but SHOULD inform the other side by sending a STOP message beforehand
     * Any command may get a STOP response
   * Every message except START and STOP must have a response
   * Command messages have `cmd` field that contains the command verb in all CAPS.
-  * The unique `id` field, which MUST be present in all of commands must be echoed back to the server
+  * The unique `session` field, which MUST be present in all messages from the server MUST be echoed back to the server
   * Successful response is `<command>:"OK"` with additional fields as specified below
   * Failure is indicated with `<command>:"NOK"` with additional information in `ERROR` field as a string
 
-### Message: START
+### Message: START (client->server)
   * NB! This message has no response!
   * `{"cmd":"START","lang":"et","platform":"x86_64 GNU/Linux"}`
 
-### Message: STOP
+### Message: STOP (client->server / server->client)
   * NB! This message has no response!
   * NB! This may be the response to ANY message from either client or server!
   * `{"cmd":"STOP","message":"Sudden shutdown"}`
