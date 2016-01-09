@@ -14,7 +14,27 @@ For Java, three interesting classes are provided:
 For Python, a small client is provided with pyscard and curses support:
   - remote-terminal.py
 
-Sample use from server side:
+Sample use from server side (HTTP transport):
+```java
+class Worker extends RemoteTerminalThread {
+
+    @Override
+    void run() {
+        terminal.message("Welcome!");
+        CardTerminal ct = terminal.getCardTerminal();
+        Card c = ct.connect("*");
+        ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
+        t.message("Bye!");
+    }
+}
+```
+
+```java
+RemoteTerminalServer server = new RemoteTerminalServer(TestServer.class); // arguments can be tuned via properties
+server.start();
+```
+
+Sample use from server side (SocketTransport):
 ```java
 Socket s = server.accept();
 RemoteTerminal t = new RemoteTerminal(new SocketTransport(s));
