@@ -14,7 +14,7 @@ For Java, three interesting classes are provided:
 For Python, a small client is provided with pyscard and curses support:
   - remote-terminal.py
 
-Sample use from server side (HTTP transport):
+#### Sample use from server side (HTTP transport).
 ```java
 class Worker extends RemoteTerminalThread {
 
@@ -30,7 +30,7 @@ class Worker extends RemoteTerminalThread {
 ```
 
 ```java
-RemoteTerminalServer server = new RemoteTerminalServer(Worker.class); // arguments can be tuned via properties
+RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
 server.start();
 ```
 
