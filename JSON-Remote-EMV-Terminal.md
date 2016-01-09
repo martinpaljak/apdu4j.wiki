@@ -30,7 +30,7 @@ class Worker extends RemoteTerminalThread {
 ```
 
 ```java
-RemoteTerminalServer server = new RemoteTerminalServer(TestServer.class); // arguments can be tuned via properties
+RemoteTerminalServer server = new RemoteTerminalServer(Worker.class); // arguments can be tuned via properties
 server.start();
 ```
 
