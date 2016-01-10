@@ -48,7 +48,7 @@ t.message("Bye!");
 
 Sample use from client side (CmdlineRemoteTerminalClient):
 ```sh
-$ java -jar apdu4j.jar -connect host:port -d
+$ java -jar apdu4j.jar -connect esteid.org:7777 -v
 # Welcome!
 SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
 SCardBeginTransaction("A Card Reader Name 01 00")
@@ -58,7 +58,7 @@ A<< (0000+2) (90ms) 9000
 ```
 
 ```sh
-$ java -jar apdu4j.jar -connect https://esteid.org/update/ -d
+$ java -jar apdu4j.jar -connect https://esteid.org/update/ -v
 # Welcome!
 SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
 SCardBeginTransaction("A Card Reader Name 01 00")
