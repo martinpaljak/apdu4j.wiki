@@ -19,15 +19,18 @@ For Python, a small client is provided with pyscard and curses support:
 #### Sample use from server side (HTTP transport).
 ```java
 class Worker extends RemoteTerminalThread {
-
-    @Override
-    void run() {
-        terminal.message("Welcome!");
-        CardTerminal ct = terminal.getCardTerminal();
-        Card c = ct.connect("*");
-        ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
-        t.message("Bye!");
-    }
+  Worker() {
+     super();
+  }
+    
+  @Override
+  void run() {
+    terminal.message("Welcome!");
+    CardTerminal ct = terminal.getCardTerminal();
+    Card c = ct.connect("*");
+    ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
+    t.message("Bye!");
+  }
 }
 
 RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
