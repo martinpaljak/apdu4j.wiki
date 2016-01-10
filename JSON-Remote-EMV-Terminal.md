@@ -30,7 +30,7 @@ class Worker extends RemoteTerminalThread {
 }
 
 RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
-server.start();
+server.start(new InetSocketAddress("localhost", 10000));
 ```
 
 Or simpler SocketTransport:
