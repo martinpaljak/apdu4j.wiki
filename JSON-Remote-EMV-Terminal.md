@@ -155,3 +155,4 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 ## See also
   * https://voicecom.ee/media/filer_public/2013/01/22/vcomt2appl_posxml_71_std.pdf
   * http://www.ellore.ee/posxml-integration/
+  * [Card Remote Application Management over HTTP Card Specification v2.2 – Amendment B v1.1.3](http://www.globalplatform.org/specificationform.asp?fid=7832)
