@@ -33,6 +33,21 @@ RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
 server.start(new InetSocketAddress("localhost", 10000));
 ```
 
+The HTTP server explicitly does not do HTTPS. It can be deployed behind any common SSL offload box or simple reverse proxy, like the following example with nginx:
+
+```
+upstream backend {
+  server 127.0.0.1:10000;
+  keepalive 2;
+}
+
+server {
+  location /update/ {
+    proxy_pass http://backend;
+  }
+}
+```
+
 Or simpler SocketTransport:
 ```java
 Socket s = server.accept();
