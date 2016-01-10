@@ -18,11 +18,7 @@ For Python, a small client is provided with pyscard and curses support:
 
 #### Sample use from server side (HTTP transport).
 ```java
-class Worker extends RemoteTerminalThread {
-  Worker() {
-     super();
-  }
-    
+class Worker extends RemoteTerminalThread {  
   @Override
   void run() {
     terminal.message("Welcome!");
