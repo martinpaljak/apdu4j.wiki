@@ -1,4 +1,4 @@
-## RemoteTerminal JSON protocol v0.3
+## RemoteTerminal JSON protocol v0.4
 A [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is an abstract device that has a smart card (either contact or contactless) reader capable of [exchanging APDU-s](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardChannel.html#transmit-javax.smartcardio.CommandAPDU-), (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
@@ -106,7 +106,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 ### Message: STOP (client->server / server->client)
   * NB! This message has no response!
   * NB! This may be the response to ANY message from either client or server!
-  * `{"cmd":"STOP","message":"Sudden shutdown"}`
+  * `{"cmd":"STOP","text":"Sudden shutdown"}`
 
 ### Command: CARD
   * Requests a card entry from the terminal, if not yet present (CardTerminal#waitForCardPresent())
@@ -149,7 +149,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Command: DECRYPT
   * Decrypts the payload and securely presents to the user. Implementation details are implementation specific.
-  * `{"cmd":"DECRYPT","payload":"XX..YY","message":"Do you authenticate with PIN1?"}`
+  * `{"cmd":"DECRYPT","payload":"XX..YY","text":"Please note down the sensitive information"}`
   * OK: `{"DECRYPT":"OK"}`
 
 ## See also
