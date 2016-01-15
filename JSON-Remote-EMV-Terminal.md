@@ -149,7 +149,7 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
 
 ### Command: DECRYPT
   * Special form of APDU command, that shows the (UTF-8 stringified) response from the card to the user instead of returning it to the server. The user must confirm the plaintext.
-  * `{"cmd":"DECRYPT","apdu":"XX..YY","text":"Please note down the sensitive information"}`
+  * `{"cmd":"DECRYPT","bytes":"XX..YY","text":"Please note down the sensitive information"}`
   * OK: `{"DECRYPT":"OK","button":"green"}`
 
 ## See also
