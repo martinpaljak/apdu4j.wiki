@@ -1,4 +1,4 @@
-## RemoteTerminal JSON protocol v0.4
+## RemoteTerminal JSON protocol v0.5
 A [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is an abstract device that has a smart card (either contact or contactless) reader capable of [exchanging APDU-s](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardChannel.html#transmit-javax.smartcardio.CommandAPDU-), (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
@@ -148,9 +148,9 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
   * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result of the VERIFY command
 
 ### Command: DECRYPT
-  * Decrypts the payload and securely presents to the user. Implementation details are implementation specific.
-  * `{"cmd":"DECRYPT","payload":"XX..YY","text":"Please note down the sensitive information"}`
-  * OK: `{"DECRYPT":"OK"}`
+  * Special form of APDU command, that shows the (UTF-8 stringified) response from the card to the user instead of returning it to the server. The user must confirm the plaintext.
+  * `{"cmd":"DECRYPT","apdu":"XX..YY","text":"Please note down the sensitive information"}`
+  * OK: `{"DECRYPT":"OK","button":"green"}`
 
 ## See also
   * https://voicecom.ee/media/filer_public/2013/01/22/vcomt2appl_posxml_71_std.pdf
