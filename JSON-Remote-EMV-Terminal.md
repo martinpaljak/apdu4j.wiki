@@ -1,4 +1,4 @@
-## RemoteTerminal JSON protocol v0.5.1
+## RemoteTerminal JSON protocol v0.5.2
 A [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is an abstract device that has a smart card (either contact or contactless) reader capable of [exchanging APDU-s](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardChannel.html#transmit-javax.smartcardio.CommandAPDU-), (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
 
 RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
@@ -109,18 +109,18 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
   * `{"cmd":"STOP","text":"Sudden shutdown"}`
 
 ### Command: CARD
-  * Requests a card entry from the terminal, if not yet present (CardTerminal#waitForCardPresent())
+  * Requests a card entry from the terminal, if not yet present (CardTerminal#waitForCardPresent()). This might display a relevant message to the user on the client side.
   * `{"cmd":"CARD"}`
   * `{"CARD":"OK"}`
 
 ### Command: CONNECT
-  * Connects to a card (CardTerminal#connect())
-  * `{"cmd":"CONNECT", "protocol":"*"}` where protocol is one of `T=0`, `T=1`, `*` (T=1 or T=0)
+  * Connects to a card (CardTerminal#connect()). Note that actual connection to the card might have happened earlier, so be sure to check the returned protocol for actual value.
+  * `{"cmd":"CONNECT", "protocol":"*"}` where protocol (optional) is one of `T=0`, `T=1`, `*` (T=1 or T=0). 
   * `{"CONNECT":"OK","atr":"XX..YY","protocol":"T=0","reader":"Some Name"}`
 
 ### Command: DISCONNECT
   * Disconnects from a card (Card#disconnect())
-  * Action can be one of `leave`, `reset` or `eject`, with `reset` being the default
+  * Action can be one of `leave`, `reset` or `eject`, with `reset` being the assumed default. Actual action might not be taken by the client and MAY be rejected.
   * `{"cmd":"DISCONNECT", "action":"leave"}`
   * `{"DISCONNECT":"OK"}`
 
@@ -142,10 +142,10 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
   * `{"DIALOG":"OK","button":"green"}`
 
 ### Command: VERIFY
-  * Verifies a PIN code with ISO VERIFY. When secure PIN entry is used, the client is assumed to be aware of the right PIN format.
+  * Verifies a PIN code with ISO VERIFY. When secure PIN entry is used, the client is assumed to be aware of the right PIN format. Client MAY interpret the response to the VERIFY command to re-ask for the PIN entry or similar.
   * `{"cmd":"VERIFY","p2":1,"text":"Do you authenticate with PIN1?"}`
   * OK: `{"VERIFY":"OK"}`
-  * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result of the VERIFY command
+  * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result (SW) of the VERIFY command. Can also contain `"button":"red"`
 
 ### Command: DECRYPT
   * Special form of APDU command, that shows the (UTF-8 stringified) response from the card to the user instead of returning it to the server. The user must confirm the plaintext.
@@ -156,3 +156,4 @@ Messages bigger than 1024 bytes are rejected by this implementation and the sock
   * https://voicecom.ee/media/filer_public/2013/01/22/vcomt2appl_posxml_71_std.pdf
   * http://www.ellore.ee/posxml-integration/
   * [Card Remote Application Management over HTTP Card Specification v2.2 – Amendment B v1.1.3](http://www.globalplatform.org/specificationform.asp?fid=7832)
+  * https://github.com/frankmorgner/vsmartcard
