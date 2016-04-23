@@ -3,7 +3,7 @@
 
 Smart card access library (MIT license) for native Android Java applications. Provide a level of indirection ("API") for enumerating "readers" (USB-OTG, internal NFC, built-in SE, emulated soft-token, possibly BT and others) and "tokens" (smart cards that speak APDU-s) in a unified way via plugins through single interface, with UX focus on the error-prone and asynchronous contactless experience.
 
-Result: preferably a "BIBO" ("bytes in, bytes out") style interface, not unlike [IsoDep.transceive()](https://developer.android.com/reference/android/nfc/tech/IsoDep.html#transceive(byte[])) with adequate asynchronous handling (but possibly consider mimicking SCard* and/or javax.smartcardio interfaces as well)
+Result: preferably an interface not unlike [IsoDep.transceive()](https://developer.android.com/reference/android/nfc/tech/IsoDep.html#transceive(byte[])) with adequate asynchronous handling (but possibly consider mimicking SCard* and/or javax.smartcardio interfaces as well)
 
 Readers to test (TODO: exact USB ID-s):
  - internal NFC (Nexus 5, 5X, Samsung XYZ)
@@ -39,7 +39,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Dated March 2013
   - Only claims support for Identive devices
   - No licensing information (but explicitly forbids usage with open source for demo code)
-  - Looks like more systematically structured library than ACS
+  - Looks more like a systematically structured library than ACS
 
 ### TODO
 - With https://developer.android.com/guide/topics/connectivity/usb/host.html
@@ -48,7 +48,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 - CCID command messages from commands.c, spec section 6
   - http://www.usb.org/developers/docs/devclass_docs/DWG_Smart-Card_CCID_Rev110.pdf
 - first only APDU mode (https://pcsclite.alioth.debian.org/select_readers/?dwFeatures=13 and 14)
-- then T=1 handling and character mode later
+- then T=1 handling and character mode
 - then pinpad commands
 
 # PC/SC level relay
