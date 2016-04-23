@@ -16,6 +16,9 @@ Readers to test (TODO: exact USB ID-s):
 
 The goal is to be able to support any of the mentioned readers (preferably any CCID compatible reader) with the same open source codebase the same way as IsoDep interface works with any phone with a (compatible) NFC chip. Existing vendor drivers come in the form of limited libraries with no source code, where API experience varies based on vendor, devices and interfaces. Some devices (BT, 3.5mm jack etc) are proprietary and unrealistic to support with 3rd party open source driver, but application developer should not be punished for it. Thus the support for plugging in proprietary libraries with a thin adaption layer.
 
+## MISC
+- https://play.google.com/store/apps/details?id=sasc.android.smartcard
+
 ## NFC
 - https://github.com/fidesmo/nordpol
 - https://sourceforge.net/p/scuba/code/HEAD/tree/trunk/scuba_sc_android/
