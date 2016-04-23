@@ -1,4 +1,20 @@
-# Android
+# Smart Card APDU-BIBO ("bytes in, bytes out") for Android ("MOPP-1")
+
+Smart card access library (MIT license) for native Android Java applications. Provide a level of indirection ("API") for enumerating "readers" (USB-OTG, internal NFC, built-in SE, emulated soft-token, possibly BT and others) and "tokens" (smart cards that speak APDU-s) in a unified way via plugins through single interface, with UX focus on the error-prone and asynchronous contactless experience.
+
+Result: preferably a "BIBO" ("bytes in, bytes out") style interface, not unlike [IsoDep.transceive()](https://developer.android.com/reference/android/nfc/tech/IsoDep.html#transceive(byte[])) with adequate asynchronous handling (but possibly consider mimicking SCard* and/or javax.smartcardio interfaces as well)
+
+Readers to test (TODO: exact USB ID-s):
+ - internal NFC (Nexus 5, 5X, Samsung XYZ)
+ - Omnikey/HID 1021 - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x076B0x1021
+ - Gemalto CT710 - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x08E60x34C2
+ - SCR3500 OTG - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x04E60x5815
+ - SCR3500 FOLD - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x04E60x5811
+ - GemPC / CT30 - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x08E60x3437
+ - http://www.pluss-id.com/ (both iterations)
+
+The goal is to be able to support any of the mentioned readers (preferably any CCID compatible reader) with the same open source codebase the same way as IsoDep interface works with any phone with a (compatible) NFC chip. Existing vendor drivers come in the form of limited libraries with no source code, where API experience varies based on vendor, devices and interfaces. Some devices (BT, 3.5mm jack etc) are proprietary and unrealistic to support with 3rd party open source driver, but application developer should not be punished for it. Thus the support for plugging in proprietary libraries with a thin adaption layer.
+
 ## NFC
 - https://github.com/fidesmo/nordpol
 - https://sourceforge.net/p/scuba/code/HEAD/tree/trunk/scuba_sc_android/
@@ -6,12 +22,30 @@
 - https://github.com/frankmorgner/vsmartcard/tree/master/remote-reader
 
 ## USB-OTG-CCID
-- https://github.com/jmarroyo/ApduSenderContact
-- www.scdroid.com
-- http://android.acs.com.hk/
+- https://github.com/jmarroyo/ApduSenderContact (uses ACS)
+- www.scdroid.com (no source)
+- http://downloads.acs.com.hk/drivers/en/ACS-EVK-Android-112-A.zip (http://android.acs.com.hk)
+  - Id a Java library with multiple classes in 53KB minified/obfuscated JAR
+    - "... is a collection of methods and functions ..."
+  - Dated June 2014
+  - Only claims support for ACS devices
+  - No licensing information
+- http://support.identiv.com/download.php?ref=kb&file=ANDSDK
+  - Exposes a SCard* API (in Java) in 91KB un-minified JAR
+  - Dated March 2013
+  - Only claims support for Identive devices
+  - No licensing information (but explicitly forbids usage with open source for demo code)
+  - Looks like more systematically structured library than ACS
 
 ### TODO
-- https://developer.android.com/guide/topics/connectivity/usb/host.html
+- With https://developer.android.com/guide/topics/connectivity/usb/host.html
+- re-implement https://github.com/LudovicRousseau/CCID
+- libusb/transfers/device handling from ccid_usb.c based on UsbManager
+- CCID command messages from commands.c, spec section 6
+  - http://www.usb.org/developers/docs/devclass_docs/DWG_Smart-Card_CCID_Rev110.pdf
+- first only APDU mode (https://pcsclite.alioth.debian.org/select_readers/?dwFeatures=13 and 14)
+- then T=1 handling and character mode later
+- then pinpad commands
 
 # PC/SC level relay
 - https://github.com/frankmorgner/vsmartcard/tree/master/pcsc-relay
