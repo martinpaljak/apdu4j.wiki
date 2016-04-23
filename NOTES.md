@@ -1,4 +1,5 @@
-# Smart Card APDU-BIBO ("bytes in, bytes out") for Android ("MOPP-1")
+# Smart Card APDU-BIBO
+> "bytes in, bytes out" for Android AKA "MOPP-1"
 
 Smart card access library (MIT license) for native Android Java applications. Provide a level of indirection ("API") for enumerating "readers" (USB-OTG, internal NFC, built-in SE, emulated soft-token, possibly BT and others) and "tokens" (smart cards that speak APDU-s) in a unified way via plugins through single interface, with UX focus on the error-prone and asynchronous contactless experience.
 
