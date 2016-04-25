@@ -40,7 +40,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - No licensing information (but explicitly forbids usage with open source for demo code)
   - Looks more like a systematically structured library than ACS
 - https://www.hidglobal.com/drivers/16553
-  - EXposes a JSR268 (android.smartcardio, TerminalFactory/CommandAPDU/ResponseAPDU) in 42K un-minified JAR
+  - EXposes a JSR268 API in 42K un-minified JAR
   - Dated February 2016
   - Only claims support for HID/Omnikey readers
   - Supports also Bluetooth (OK2061)
