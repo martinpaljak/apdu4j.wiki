@@ -2,7 +2,7 @@
 
 Smart card access library (MIT license) for native Android Java applications. Provide a level of indirection ("API") for enumerating "readers" (USB-OTG, internal NFC, built-in SE, emulated soft-token, possibly BT and others) and "tokens" (smart cards that speak APDU-s) in a unified way via plugins through single interface, with UX focus on the error-prone and asynchronous contactless experience.
 
-Result: preferably an interface not unlike [IsoDep.transceive()](https://developer.android.com/reference/android/nfc/tech/IsoDep.html#transceive(byte[])) with adequate asynchronous handling (but possibly consider mimicking SCard* and/or javax.smartcardio interfaces as well)
+Result: preferably an interface not unlike [IsoDep.transceive()](https://developer.android.com/reference/android/nfc/tech/IsoDep.html#transceive(byte[])) with adequate asynchronous handling (but possibly consider mimicking ["PCSC/Winscard/SCard*"](https://pcsclite.alioth.debian.org/api/group__API.html) and/or [javax.smartcardio](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/) interfaces as well)
 
 Readers to test (TODO: exact USB ID-s):
  - internal NFC (Nexus 5, 5X, Samsung XYZ)
