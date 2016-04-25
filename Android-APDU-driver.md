@@ -15,7 +15,7 @@ Readers to test (TODO: exact USB ID-s):
 
 The goal is to be able to support any of the mentioned readers (preferably any CCID compatible reader) with the same open source codebase the same way as IsoDep interface works with any phone with a (compatible) NFC chip. Existing vendor drivers come in the form of limited libraries with no source code, where API experience varies based on vendor, devices and interfaces. Some devices (BT, 3.5mm jack etc) are proprietary and unrealistic to support with 3rd party open source driver, but application developer should not be punished for it. Thus the support for plugging in proprietary libraries with a thin adaption layer.
 
-## MISC
+## MISC (apps etc)
 - https://play.google.com/store/apps/details?id=sasc.android.smartcard
 
 ## NFC
@@ -23,10 +23,10 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 - https://sourceforge.net/p/scuba/code/HEAD/tree/trunk/scuba_sc_android/
 - https://github.com/jmarroyo/ApduSenderContactLess
 - https://github.com/frankmorgner/vsmartcard/tree/master/remote-reader
+- https://github.com/jmarroyo/ApduSenderContact (uses ACS)
+- www.scdroid.com (no source, CCID ?)
 
 ## USB-OTG-CCID
-- https://github.com/jmarroyo/ApduSenderContact (uses ACS)
-- www.scdroid.com (no source)
 - http://downloads.acs.com.hk/drivers/en/ACS-EVK-Android-112-A.zip (http://android.acs.com.hk)
   - Id a Java library with multiple classes in 53KB minified/obfuscated JAR
     - "... is a collection of methods and functions ..."
@@ -40,7 +40,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - No licensing information (but explicitly forbids usage with open source for demo code)
   - Looks more like a systematically structured library than ACS
 - https://www.hidglobal.com/drivers/16553
-  - EXposes a JSR268 API in 42K un-minified JAR
+  - Exposes a JSR268 API in 42K un-minified JAR
   - Dated February 2016
   - Only claims support for HID/Omnikey readers
   - Supports also Bluetooth (OK2061)
