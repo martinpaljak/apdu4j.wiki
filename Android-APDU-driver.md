@@ -42,14 +42,16 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Looks more like a systematically structured library than ACS
 
 ### TODO
-- With https://developer.android.com/guide/topics/connectivity/usb/host.html
-- re-implement https://github.com/LudovicRousseau/CCID
-- libusb/transfers/device handling from ccid_usb.c based on UsbManager
-- CCID command messages from commands.c, spec section 6
-  - http://www.usb.org/developers/docs/devclass_docs/DWG_Smart-Card_CCID_Rev110.pdf
-- first only APDU mode (https://pcsclite.alioth.debian.org/select_readers/?dwFeatures=13 and 14)
-- then T=1 handling and character mode
-- then pinpad commands
+- take either existing USB code for unified API experimentation
+- take https://developer.android.com/guide/topics/connectivity/nfc/index.html for contactless
+- then with https://developer.android.com/guide/topics/connectivity/usb/host.html
+  - re-implement https://github.com/LudovicRousseau/CCID
+  - libusb/transfers/device handling from ccid_usb.c based on UsbManager
+  - CCID command messages from commands.c, spec section 6
+    - http://www.usb.org/developers/docs/devclass_docs/DWG_Smart-Card_CCID_Rev110.pdf
+  - first only APDU mode (https://pcsclite.alioth.debian.org/select_readers/?dwFeatures=13 and 14)
+  - then T=1 handling and character mode
+  - then pinpad commands
 
 # PC/SC level relay
 - https://github.com/frankmorgner/vsmartcard/tree/master/pcsc-relay
