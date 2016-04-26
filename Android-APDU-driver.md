@@ -45,8 +45,17 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Only claims support for HID/Omnikey readers
   - Supports also Bluetooth (OK2061)
   - Unclear (complicated) licensing, additional branded app
-  - Depends on a "management app" that brokers the USB/BT access via IPC
-    - https://developer.android.com/guide/components/services.html
+  - Depends on a "management app" with a service that brokers the USB/BT access via IPC
+    
+
+
+## IPC
+- https://developer.android.com/reference/android/content/Intent.html#CATEGORY_BROWSABLE
+  - for web
+- https://developer.android.com/guide/components/services.html
+  - For local apps, with Intents
+- 3rd party cloud app website <-> enabler <-> native app
+
 
 ### TODO
 - take any/all (devices!) existing USB code for unified API experimentation
