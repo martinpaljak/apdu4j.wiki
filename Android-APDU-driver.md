@@ -11,20 +11,20 @@ Readers to test (TODO: exact USB ID-s):
  - SCR3500 OTG - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x04E60x5815
  - SCR3500 FOLD - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x04E60x5811
  - GemPC / CT30 - https://pcsclite.alioth.debian.org/ccid/shouldwork.html#0x08E60x3437
- - http://www.pluss-id.com/ (both iterations)
+ - http://www.pluss-id.com/ (both iterations, Realtek + HID)
 
 The goal is to be able to support any of the mentioned readers (preferably any CCID compatible reader) with the same open source codebase the same way as IsoDep interface works with any phone with a (compatible) NFC chip. Existing vendor drivers come in the form of limited libraries with no source code, where API experience varies based on vendor, devices and interfaces. Some devices (BT, 3.5mm jack etc) are proprietary and unrealistic to support with 3rd party open source driver, but application developer should not be punished for it. Thus the support for plugging in proprietary libraries with a thin adaption layer.
 
 ## MISC (apps etc)
 - https://play.google.com/store/apps/details?id=sasc.android.smartcard
+- https://github.com/jmarroyo/ApduSenderContact (uses ACS)
+- www.scdroid.com (no source, CCID ?)
 
 ## NFC
 - https://github.com/fidesmo/nordpol
 - https://sourceforge.net/p/scuba/code/HEAD/tree/trunk/scuba_sc_android/
 - https://github.com/jmarroyo/ApduSenderContactLess
 - https://github.com/frankmorgner/vsmartcard/tree/master/remote-reader
-- https://github.com/jmarroyo/ApduSenderContact (uses ACS)
-- www.scdroid.com (no source, CCID ?)
 
 ## USB-OTG-CCID
 - http://downloads.acs.com.hk/drivers/en/ACS-EVK-Android-112-A.zip (http://android.acs.com.hk)
@@ -44,11 +44,12 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Dated February 2016
   - Only claims support for HID/Omnikey readers
   - Supports also Bluetooth (OK2061)
+  - Unclear (complicated) licensing, additional branded app
   - Depends on a "management app" that brokers the USB/BT access via IPC
-    - TODO: study the IPC mechanism
+    - https://developer.android.com/guide/components/services.html
 
 ### TODO
-- take either existing USB code for unified API experimentation
+- take any/all (devices!) existing USB code for unified API experimentation
 - take https://developer.android.com/guide/topics/connectivity/nfc/index.html for contactless
 - then with https://developer.android.com/guide/topics/connectivity/usb/host.html
   - re-implement https://github.com/LudovicRousseau/CCID
