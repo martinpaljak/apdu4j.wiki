@@ -50,11 +50,16 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 
 
 ## IPC
-- https://developer.chrome.com/multidevice/android/intents
-  - for web
-- https://developer.android.com/guide/components/services.html
-  - For local apps, +Intents
-- 3rd party cloud app website <-> enabler <-> native app
+> (AKA "MOPP-2")
+- Native app implements all necessary functionality for token access
+- For websites (plan A):
+  - https://developer.chrome.com/multidevice/android/intents
+- For local apps:
+  - https://developer.android.com/guide/components/services.html
+  - https://developer.android.com/guide/components/intents-common.html
+- For websites (plan B)
+  - website backend <-> 3rd party cloud app <-> native app
+  - https://developers.google.com/cloud-messaging/
   - SAML? More likely not...
 
 
