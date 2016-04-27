@@ -50,10 +50,10 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 
 
 ## IPC
-- https://developer.android.com/reference/android/content/Intent.html#CATEGORY_BROWSABLE
+- https://developer.chrome.com/multidevice/android/intents
   - for web
 - https://developer.android.com/guide/components/services.html
-  - For local apps, with Intents
+  - For local apps, +Intents
 - 3rd party cloud app website <-> enabler <-> native app
 
 
