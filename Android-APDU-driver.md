@@ -55,6 +55,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 - https://developer.android.com/guide/components/services.html
   - For local apps, +Intents
 - 3rd party cloud app website <-> enabler <-> native app
+  - SAML? More likely not...
 
 
 ### TODO
