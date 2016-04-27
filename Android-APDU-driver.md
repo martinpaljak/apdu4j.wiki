@@ -62,7 +62,9 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - website backend <-> 3rd party cloud app <-> native app
   - https://developers.google.com/cloud-messaging/
   - SAML? More likely not...
-
+- For websites (plan C)
+  - website <-> "localhost service" with HTTP or WebSocket
+  - See https://eevertti.vrk.fi/Default.aspx?id=0&docid=1141&action=Publish
 
 ### TODO
 - take any/all (devices!) existing USB code for unified API experimentation
