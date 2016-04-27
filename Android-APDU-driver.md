@@ -52,6 +52,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 
 ## IPC
 > (AKA "MOPP-2")
+
 - Native app implements all necessary functionality for token access
 - For websites (plan A):
   - https://developer.chrome.com/multidevice/android/intents
