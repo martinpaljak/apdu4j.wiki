@@ -78,6 +78,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - first only APDU mode (https://pcsclite.alioth.debian.org/select_readers/?dwFeatures=13 and 14)
   - then T=1 handling and character mode
   - then pinpad commands
+- test application that runs EstEID.java tests on inserted card (applies CommandAPDU support)
 
 # PC/SC level relay
 - https://github.com/frankmorgner/vsmartcard/tree/master/pcsc-relay
