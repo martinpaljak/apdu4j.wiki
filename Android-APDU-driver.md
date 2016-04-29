@@ -31,7 +31,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 - http://downloads.acs.com.hk/drivers/en/ACS-EVK-Android-112-A.zip (http://android.acs.com.hk)
   - Id a Java library with multiple classes in 53KB minified/obfuscated JAR
     - "... is a collection of methods and functions ..."
-  - Dated June 2014
+  - Dated June 2014 (1.1.3 31/03/2016)
   - Only claims support for ACS devices
   - No licensing information
 - http://support.identiv.com/download.php?ref=kb&file=ANDSDK
