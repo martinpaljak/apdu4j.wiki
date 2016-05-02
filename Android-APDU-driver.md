@@ -29,7 +29,8 @@ The goal is to be able to support any of the mentioned readers (preferably any C
 
 ## USB-OTG-CCID
 - http://downloads.acs.com.hk/drivers/en/ACS-EVK-Android-112-A.zip (http://android.acs.com.hk)
-  - Id a Java library with multiple classes in 53KB minified/obfuscated JAR
+  - http://www.acs.com.hk/download-driver-unified/5102/ACS-EVK-Android-113-A.zip (http://www.acs.com.hk/en/driver/3/acr122u-usb-nfc-reader/)
+  - Is a Java library with multiple classes in 53KB minified/obfuscated JAR
     - "... is a collection of methods and functions ..."
   - Dated June 2014 (1.1.3 31/03/2016)
   - Only claims support for ACS devices
