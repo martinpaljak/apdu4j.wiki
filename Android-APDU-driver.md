@@ -48,7 +48,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Only claims support for HID/Omnikey readers
   - Supports also Bluetooth (OK2061)
   - Unclear (complicated) licensing, additional branded app
-  - Depends on a "management app" with a service that brokers the USB/BT access via IPC
+  - Depends on a "management app" with a service that brokers the USB/BT access via Service
     
 
 
