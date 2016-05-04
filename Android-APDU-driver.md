@@ -35,7 +35,8 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - Dated June 2014 (1.1.3 31/03/2016)
   - Only claims support for ACS devices
   - No licensing information
-- http://support.identiv.com/download.php?ref=kb&file=ANDSDK
+- http://support.identiv.com/download.php?ref=kb&file=ANDSDK (v1.1)
+  - http://support.identiv.com/download.php?ref=kb&file=ANDSDK_10 (v1.0)
   - Exposes a SCard* API (in Java) in 91KB un-minified JAR
   - Dated March 2013
   - Only claims support for Identive devices
