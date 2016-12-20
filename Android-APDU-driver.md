@@ -67,7 +67,7 @@ The goal is to be able to support any of the mentioned readers (preferably any C
   - SAML? More likely not...
 - For websites (plan C)
   - website <-> "localhost service" with HTTP or WebSocket
-  - See https://eevertti.vrk.fi/Default.aspx?id=0&docid=1141&action=Publish
+  - See https://eevertti.vrk.fi/documents/2634109/2858578/SCS-signatures_v1.0.1.pdf
 
 ### TODO
 - take any/all (devices!) existing USB code for unified API experimentation
