@@ -1,3 +1,19 @@
+# APDU for Java
+`apdu4j` helps to work with smart cards in a Java coding environment. It intends to generalize some archaic concepts and provide re-usable platform-independent components for real life apps.
+
+* `apdu4j-core`
+  * Generic interfaces for a BIBO (think: reader) and utilities constructing and parsing APDU-s (think: byte arrays). This should work anywhere where Java runs - desktop, Android, server environment. No external dependencies.
+* `apdu4j-pcsc`
+  * Makes apdu4j-core and apdu4j-plugins work on javax.smartcardio and underlying PC/SC access to smart card readers (terminals). Utility functions that should make reader selection, logging, PC/SC pinpads etc more convenient to use. Only makes sense in a desktop or embedded (think: raspberry pi) environment.
+* `apdu4j-remote` (to be released)
+  * JSON + HTTP/WS based remoting utilities. Unlike "yes we can bridge a remote reader"-style project, it is a "this is how to make cloud-based smart card services"-style framework (sometimes called a TSM)
+* `apdu4j-plugins` (to be released)
+  * bunch of plugins and services for apdu4j
+* `apdu4j-tool`
+  * CLI interface to the above.
+* `apdu4j-android` (N/A currently)
+  * Android utilities to make apdu4j-core and apdu4j-remote work with Android NFC interface
+
 ## BIBO
 > Bytes In, Bytes Out
 
