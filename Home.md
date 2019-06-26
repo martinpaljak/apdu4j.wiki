@@ -34,6 +34,12 @@ Some ancient formatting, but still a bag of bytes.
 ResponseAPDU transmit(CommandAPDU apdu) throws IOException;
 ```
 
+is equivalent to 
+
+```java
+new ResponseAPDU(transceive(new CommandAPDU(...).toBytes()) throws IOException;
+```
+
 ## Sessions and channels
 
 A session is a series of APDU transmits. A technical session can be considered broken if `IOException` is thrown. A logical session is responsibility of the application (interpretation of APDU-s)
