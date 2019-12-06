@@ -70,7 +70,7 @@ apdu4j is a library from developer to developers, for writing applications that 
 The core library `apdu4j` providesthe necessary interfaces to *create* smart card applications.
 
 ### Constructing and parsing APDU-s
-`CommandAPDU` and `ResponseAPDU` allows you to create, parse and convert the byte structures exchanged with smart cards. 
+`CommandAPDU` and `ResponseAPDU` allows you to create, parse and convert the byte structures exchanged with smart cards. These are API-compatible with `javax.smartcardio`, just import from `apdu4j` package instead of `javax.smartcardio`.
 
 ### SmartCardApp
 This is similar to a `main()` method of a command line app, but you don't have to worry about the smart card connection details - you get a connected BIBO. To make it runnable from a jar file, be sure to implement the service (try [AutoService](https://github.com/google/auto/tree/master/service)). This is useful for writing apps like GlobalPlatformPro.
