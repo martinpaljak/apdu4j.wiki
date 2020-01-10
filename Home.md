@@ -99,6 +99,11 @@ import apdu4j.i.TouchTerminalApp;
 public class DemoTouchApp implements TouchTerminalApp {
 
     @Override
+    int onStart(String[] args) {
+        // called when the app starts. non-zero return code indicates error
+    }
+
+    @Override
     void onTouch(BIBO bibo) {
         // called whenever a (contactless) card is connected
     }
@@ -121,7 +126,7 @@ public class DemoApp implements CardTerminalApp {
 
     @Override
     int run(CardTerminal terminal, String[] args) {
-        // bibo is a connected smart card, write your app like a main() method
+        // terminal is the chosen terminal. write your app like a main() method
     }  
 }
 ```
