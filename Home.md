@@ -1,6 +1,8 @@
 # apdu4u presents: APDU-2020 release
 > Run and create smart card apps with Java.
 
+# [![Build Status](https://github.com/martinpaljak/apdu4j/workflows/Release%20CI/badge.svg)](https://github.com/martinpaljak/apdu4j/workflows) [![Maven Central](https://maven-badges.herokuapp.com/maven-central/com.github.martinpaljak/apdu4j/badge.svg)](https://mvnrepository.com/artifact/com.github.martinpaljak/apdu4j) [![Javadocs](https://www.javadoc.io/badge/com.github.martinpaljak/apdu4j-core.svg?color=blue)](https://www.javadoc.io/doc/com.github.martinpaljak/apdu4j-core) [![Release](https://img.shields.io/github/release/martinpaljak/apdu4j/all.svg)](https://github.com/martinpaljak/apdu4j/releases) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/martinpaljak/apdu4j/blob/master/LICENSE)
+
 > If you work with smart cards, if exchanging APDU-s allows you to do something meaningful, then **APDU-2020** is the toolkit for _you_. It provides a framework and necessary tooling for creating and running smart card apps from the command line, in your Java project or on the web.
 
 ## Reader selection
