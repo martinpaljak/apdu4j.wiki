@@ -1,159 +1,137 @@
-## RemoteTerminal JSON protocol v0.5.2
-A [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) represents something akin to an [EMV terminal](https://www.google.ee/search?q=EMV+pinpad&tbm=isch): it is an abstract device that has a smart card (either contact or contactless) reader capable of [exchanging APDU-s](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardChannel.html#transmit-javax.smartcardio.CommandAPDU-), (secure) PIN entry capability, a display and a few extra buttons in addition to the pinpad (most commonly green/yellow/red with functionality as described in [EMV book 4 chapter 7](https://www.emvco.com/download_agreement.aspx?id=655)). Possible client implementations include (but are not limited to): a command line client (included with apdu4j), a GUI client or in the future maybe even a modified actual physical EMV terminal.
+# JSON Remote EMV Terminal
 
-RemoteTerminal is built on the RemoteTerminal JSON protocol (specified below), that is not unlike [JSON-RPC](http://www.jsonrpc.org/specification) in nature and builds upon the [CardTerminal](https://docs.oracle.com/javase/8/docs/jre/api/security/smartcardio/spec/javax/smartcardio/CardTerminal.html) abstraction as found in Java. The protocol is a series of messages (usually requests-responses pairs) sent over any medium.
+Server-driven smart card interaction over JSON, modeled on the EMV terminal process architecture with pluggable kernels.
 
-Intended use of the RemoteTerminal is centralized solutions (think: card personalization). For a sample server, have a look at [esteid.org](https://esteid.org/news/)
+## The idea
 
-For Java, a few interesting classes are provided:
-  - [`RemoteTerminal`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminal.html) - implementation of the protocol in Java, as seen from the server side
-    - `JSONCardTerminal` - a remotely proxied `CardTerminal` that can be used as any other CardTerminal in Java apps(`RemoteTerminal.getCardTerminal()`)
-  - [`SocketTransport`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/SocketTransport.html) - a simple JSON message transport built on (SSL)Socket-s
-  - [`RemoteTerminalServer`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminalServer.html) - a threaded HTTP server that implements JSON messaging.
-   - [`RemoteTerminalThread`](https://martinpaljak.github.io/apdu4j/apdu4j/remote/RemoteTerminalThread.html) - extend this `Runnable` class to implement a synchronous session with the remote terminal
-  - `CmdlineRemoteTerminalClient` - a commandline implementation of the protocol that proxies a connected smart card reader to the server and provides simple UI
+An EMV terminal is a collection of independent processes: one talks to the card, one manages the display, one runs the
+application logic (the "kernel"), one orchestrates everything. These processes communicate through signals on queues -
+they don't care whether the other process is in the same chip or on the other side of the planet.
 
-For Python, a small client is provided with pyscard and curses support:
-  - remote-terminal.py
+Split that across a network boundary. The **server** holds the orchestrator and the kernel - the brain that drives the
+card interaction. The **client** is a thin terminal with a physical card reader, a display, and a cardholder. JSON
+messages carry signals between them over WebSocket, HTTP, raw socket, or whatever moves bytes.
 
-#### Sample use from server side (HTTP transport).
-```java
-class Worker extends RemoteTerminalThread {  
-  @Override
-  void run() {
-    terminal.message("Welcome!");
-    CardTerminal ct = terminal.getCardTerminal();
-    Card c = ct.connect("*");
-    ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
-    t.message("Bye!");
-  }
-}
+The client never understands what it's doing to the card. The server never touches the physical reader or sees PIN
+values. Each side does what it's good at.
 
-RemoteTerminalServer server = new RemoteTerminalServer(Worker.class);
-server.start(new InetSocketAddress("localhost", 10000));
-```
+## The EMV process model
 
-The HTTP server explicitly does not do HTTPS. It can be deployed behind any common SSL offload box or simple reverse proxy, like the following example with nginx:
+The EMV Contactless specifications (Book A, implemented in all kernel specs Chapter 2) define a POS system as
+independent processes communicating via asynchronous signals on queues:
 
-```
-upstream backend {
-  server 127.0.0.1:10000;
-  keepalive 2;
-}
+| Role         | EMV Process | What it does                                                                                                                                |
+|--------------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Orchestrator | M(ain)      | Coordinates everything. Receives activation from the terminal application, selects and configures the kernel, processes the outcome.        |
+| Card I/O     | P(CD)       | Manages the card interface. Sends commands to the card, returns responses or errors. This is `BIBO.transceive()`.                           |
+| Display      | D(isplay)   | Shows messages and status to the cardholder. Receives fire-and-forget display signals.                                                      |
+| Selection    | S(election) | Picks the right card application and kernel based on what the card offers.                                                                  |
+| Kernel       | K(ernel)    | The application logic. A state machine that drives the card interaction, uses Card I/O for APDU exchange, and returns an outcome when done. |
+| Crypto       | C(rypto)    | Handles certificates, authentication, encryption. Runs parallel to the kernel.                                                              |
 
-server {
-  location /update/ {
-    proxy_pass http://backend;
-  }
-}
-```
+> The spec explicitly states: *"There is no requirement to create devices that use the architecture and the partitioning
+as laid out in this document."* The processes are logical. They can run in one thread, as separate OS processes, or
+> across a network. An open-source C++ implementation uses UDP between layers running on separate machines.
 
-Or simpler SocketTransport:
-```java
-Socket s = server.accept();
-RemoteTerminal t = new RemoteTerminal(new SocketTransport(s));
-t.message("Welcome!");
-CardTerminal ct = t.getCardTerminal();
-Card c = ct.connect("*"); 
-ResponseAPDU r = c.getBasicChannel().transmit(new CommandAPDU(hex2bin("01020304")));
-t.message("Bye!");
-```
+In the remote terminal model: **M + S + K + C run server-side**. **P + D run client-side**. The JSON transport sits
+between K and P - exactly where BIBO already defines the interface.
 
-#### Sample use from client side
+## Signals
 
-Sample use from client side (CmdlineRemoteTerminalClient):
-```sh
-$ java -jar apdu4j.jar -connect esteid.org:7777 -v
-# Welcome!
-SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
-SCardBeginTransaction("A Card Reader Name 01 00")
-A>> T=1 (4+000) 01020304
-A<< (0000+2) (90ms) 9000
-# Bye!
-```
+Signals are the messages between processes. Each signal has a type, a correlation ID, and type-specific data. The JSON
+encoding is flat and deliberate - no nested structures, hex bytes as uppercase strings.
 
-```sh
-$ java -jar apdu4j.jar -connect https://esteid.org/update/ -v
-# Welcome!
-SCardConnect("A Card Reader Name 01 00", T=*) -> T=1, 3B0000FF00FF
-SCardBeginTransaction("A Card Reader Name 01 00")
-A>> T=1 (4+000) 01020304
-A<< (0000+2) (90ms) 9000
-# Bye!
-```
+### EMV-standard signals
 
+| Signal | Direction        | Purpose                                                                                                 |
+|--------|------------------|---------------------------------------------------------------------------------------------------------|
+| ACT    | client -> server | Activate session. Carries card ATR, reader name, requested kernel, language.                            |
+| CMD    | server -> client | Send C-APDU to card (K -> P).                                                                           |
+| RA     | client -> server | Response APDU from card (P -> K).                                                                       |
+| L1RSP  | client -> server | Card communication error - timeout, protocol error, card removed (P -> K).                              |
+| MSG    | server -> client | Display message to cardholder. Fire-and-forget - no response expected. Carries message text and status. |
+| OUT    | server -> client | Session complete. Carries outcome status and kernel-specific result data.                               |
 
-## SocketTransport
-Based on the [NativeMessaging protocol from Chrome](https://developer.chrome.com/extensions/nativeMessaging#native-messaging-host-protocol) (but uses big endian uint32 as is common in network protocols)
-Messages bigger than 1024 bytes are rejected by this implementation and the socket is closed.
+### Extended signals
 
-## JSON protocol
-### General rules
-  * Both client and server send messages. Some messages are commands. Only server sends commands.
-  * After successfully connecting on the transport layer, a client MUST send a START message, that MAY contain useful information (like client language, operating system etc) that SHOULD be used for customizing the experience.
-  * Any party MAY close the underlying transport connection at any time but SHOULD inform the other side by sending a STOP message beforehand
-    * Any command may get a STOP response
-  * Every message except START and STOP must have a response
-  * Command messages have `cmd` field that contains the command verb in all CAPS.
-  * The unique `session` field, which MUST be present in all messages from the server MUST be echoed back to the server
-  * Successful response is `<command>:"OK"` with additional fields as specified below
-  * Failure is indicated with `<command>:"NOK"` with additional information in `ERROR` field as a string
+These go beyond the EMV model, where Process D only receives fire-and-forget messages. Interactive cardholder
+interaction needs bidirectional signals.
 
-### Message: START (client->server)
-  * NB! This message has no response!
-  * `{"cmd":"START","lang":"et","platform":"x86_64 GNU/Linux"}`
+| Signal  | Direction        | Purpose                                                                                                                 |
+|---------|------------------|-------------------------------------------------------------------------------------------------------------------------|
+| DIALOG  | server -> client | Display message, wait for cardholder button press (green/yellow/red). Returns the button.                               |
+| VERIFY  | server -> client | PIN entry. Client handles the PIN pad interaction locally, sends ISO VERIFY to the card. PIN never crosses the network. |
+| PRESENT | server -> client | See below.                                                                                                              |
 
-### Message: STOP (client->server / server->client)
-  * NB! This message has no response!
-  * NB! This may be the response to ANY message from either client or server!
-  * `{"cmd":"STOP","text":"Sudden shutdown"}`
+## The secure display channel
 
-### Command: CARD
-  * Requests a card entry from the terminal, if not yet present (CardTerminal#waitForCardPresent()). This might display a relevant message to the user on the client side.
-  * `{"cmd":"CARD"}`
-  * `{"CARD":"OK"}`
+PRESENT is the most interesting signal in the protocol. The server sends an APDU and a prompt. The client executes the
+APDU against the card **locally**, displays the response data to the cardholder, and waits for confirmation. The raw
+card response **never travels back to the server**. The server only learns whether the cardholder confirmed.
 
-### Command: CONNECT
-  * Connects to a card (CardTerminal#connect()). Note that actual connection to the card might have happened earlier, so be sure to check the returned protocol for actual value.
-  * `{"cmd":"CONNECT", "protocol":"*"}` where protocol (optional) is one of `T=0`, `T=1`, `*` (T=1 or T=0). 
-  * `{"CONNECT":"OK","atr":"XX..YY","protocol":"T=0","reader":"Some Name"}`
+This is a secure display channel. The server can orchestrate reading personal data from an eID card - name, ID code,
+address - without ever seeing any of it. The server knows *what* to read (which file, which record) but the plaintext
+stays between the card, the client, and the cardholder's eyes.
 
-### Command: DISCONNECT
-  * Disconnects from a card (Card#disconnect())
-  * Action can be one of `leave`, `reset` or `eject`, with `reset` being the assumed default. Actual action might not be taken by the client and MAY be rejected.
-  * `{"cmd":"DISCONNECT", "action":"leave"}`
-  * `{"DISCONNECT":"OK"}`
+No EMV equivalent exists. This is an extension specific to the remote terminal model, where the trust boundary between
+server and client is a feature, not a limitation.
 
-### Command: APDU
-  * Trancieves an APDU command with the connected card (CardChannel#transmit())
-  * `{"cmd":"APDU", "bytes":"XX..YY"}`
-  * OK: `{"APDU":"OK","bytes":"XX..YY"}`
-  * NOK: `{"APDU":"NOK","ERROR":"SCARD_E_SOMETHING"}` where ERROR is a description of what went wrong. Could be a SCard API error (numeric or symbolic), Java exception message or something similar. Not supposed to be parsed.
+## Pluggable kernels
 
-### Command: MESSAGE
-  * Displays a message to the user
-  * `{"cmd":"MESSAGE", "text":"Hello World!"}`
-  * `{"MESSAGE":"OK"}`
+In EMV, the kernel is the payment application logic - Visa, Mastercard, JCB each have their own kernel (C-2 through
+C-8). The remote terminal generalizes this: a kernel is any server-side logic that drives a card interaction session.
 
-### Command: DIALOG
-  * Displays a dialog message to the user and responds with the pressed button
-  * Button can be one of `green`, `red`, `yellow`
-  * `{"cmd":"DIALOG", "text":"Do you want to continue?"}`
-  * `{"DIALOG":"OK","button":"green"}`
+The kernel receives a BIBO for card I/O and a display for cardholder interaction. It does not know or care that these
+are remote. It runs, talks to the card, shows messages, and returns an outcome.
 
-### Command: VERIFY
-  * Verifies a PIN code with ISO VERIFY. When secure PIN entry is used, the client is assumed to be aware of the right PIN format. Client MAY interpret the response to the VERIFY command to re-ask for the PIN entry or similar.
-  * `{"cmd":"VERIFY","p2":1,"text":"Do you authenticate with PIN1?"}`
-  * OK: `{"VERIFY":"OK"}`
-  * NOK: `{"VERIFY":"NOK","bytes":"63C2"}` where bytes is the result (SW) of the VERIFY command. Can also contain `"button":"red"`
+Different kernels for different jobs:
 
-### Command: DECRYPT
-  * Special form of APDU command, that shows the (UTF-8 stringified) response from the card to the user instead of returning it to the server. The user must confirm the plaintext.
-  * `{"cmd":"DECRYPT","bytes":"XX..YY","text":"Please note down the sensitive information"}`
-  * OK: `{"DECRYPT":"OK","button":"green"}`
+- **GP provisioning** - applet loading, key rotation, card content management via GlobalPlatform
+- **eID lifecycle** - certificate renewal, PIN management, personal data updates
+- **Card diagnostics** - read CPLC, list installed applets, check card state and key versions
+- **Payment** - EMV contact/contactless transaction processing (the original EMV use case)
 
-## See also
-  * https://voicecom.ee/media/filer_public/2013/01/22/vcomt2appl_posxml_71_std.pdf
-  * http://www.ellore.ee/posxml-integration/
-  * [Card Remote Application Management over HTTP Card Specification v2.2 – Amendment B v1.1.3](http://www.globalplatform.org/specificationform.asp?fid=7832)
-  * https://github.com/frankmorgner/vsmartcard
+Kernel selection happens at session start. The client's ACT signal carries enough information (ATR, requested kernel ID)
+for the server to pick the right one. This is Process S in the EMV model.
+
+With [Apdulette](Architecture#apdulette---cooking-with-smart-cards) (Java 21+), kernels can be expressed as
+`Recipe<Outcome>` values composed from `Cookbook` building blocks. A GP provisioning kernel becomes a chain of
+`selectFCI`, `authenticate`, `installForLoad`, `load` recipes - testable with `MiseEnPlaceChef` without a card,
+executable with `SousChef` over any BIBO (local or remote).
+
+## How it maps to BIBO
+
+The CMD/RA signal pair *is* `BIBO.transceive()` serialized over JSON. A "remote BIBO" on the server side sends CMD,
+blocks until RA or L1RSP comes back, and returns the response bytes (or throws `BIBOException` on error). From the
+kernel's perspective, it's just a BIBO.
+
+All existing apdu4j decorators compose over a remote BIBO identically to a local PC/SC BIBO: logging, GET RESPONSE
+handling, retry-with-right-length, dumping. The kernel code is the same whether the card is plugged into the server's
+USB port or held against a phone 1000km away.
+
+With [BIBOSA](Architecture#bibosa---transport-with-typed-metadata), the remote BIBO can carry session metadata - ATR,
+protocol version, reader name - as typed `Preferences` alongside the transport. The kernel reads
+`stack.preferences().get(ATR)` instead of passing ATR as a separate parameter. Facts discovered during the card
+interaction (CPLC, key info, SCP version) accumulate in the same bag, available to any layer that needs them.
+
+## Outcome
+
+When the kernel finishes, it produces an **Outcome** - the EMV Outcome Parameter Set concept generalized:
+
+- **Status**: APPROVED, DECLINED, ERROR, ABORTED, ONLINE REQUEST
+- **Message**: human-readable result text
+- **Disconnect action**: leave, reset, or eject the card
+- **Result data**: kernel-specific key-value pairs (installed AID, certificate serial, error code, ...)
+
+The client receives the OUT signal, displays the result, and handles card disconnect.
+
+## References
+
+- **EMV Contactless Book A** - Architecture and General Requirements (defines the process model)
+- **EMV Contactless Book B** - Entry Point Specification (defines Process S / kernel selection)
+- **EMV Contactless Book C-8** - Kernel 8 Specification, Chapter 2 (best description of the process architecture; any
+  kernel spec's Chapter 2 covers the same model)
+- **EMV Contact Book 4** - Cardholder, Attendant, and Acquirer Interface Requirements (terminal UI: display, keypad,
+  buttons)
+- **GlobalPlatform Card Specification** - Card Remote Application Management over HTTP (Amendment B)
+- [vsmartcard](https://github.com/frankmorgner/vsmartcard) - virtual smart card and remote reader architecture
