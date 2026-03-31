@@ -130,5 +130,3 @@ Each library handles this differently:
 - intarsys creates a dedicated context per terminal/card - the most correct model for pcsc-lite
 - apdu4j uses jnasmartcardio for the provider and adds per-reader single-threaded executors on top, so PC/SC operations
   for a given reader never race
-
-See also [Java and PC/SC](Java-and-PC-SC).

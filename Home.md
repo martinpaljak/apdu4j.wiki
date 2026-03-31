@@ -7,6 +7,7 @@ and Maven coordinates.
 
 ## Wiki pages
 
+- [Apdulette](Apdulette) - the mental model for composable smart card interactions with Recipe, Chef, and Cookbook
 - [Architecture](Architecture) - BIBO transport, BIBOSA middleware, Apdulette recipes, Preferences system, and how they
   compose
 - [JSON Remote EMV Terminal](JSON-Remote-EMV-Terminal) - remote card interaction with pluggable kernels, modeled on the
@@ -119,7 +120,7 @@ inspecting the CLA byte.
 
 PC/SC is the ages-old desktop C API for enumerating smart card readers and talking to cards. `javax.smartcardio` is the
 Java adaptation. [jnasmartcardio](https://github.com/jnasmartcardio/jnasmartcardio) is the JNA re-implementation that
-fixes the many bugs in SunPCSC (see [Java and PC/SC](Java-and-PC-SC)).
+fixes the many bugs in SunPCSC.
 
 apdu4j uses jnasmartcardio as the preferred provider and adds per-reader single-threaded executors on top, so PC/SC
 operations for a given reader never race. The fluent reader API (`Readers.select().withCard().run(bibo -> ...)`) handles
@@ -133,19 +134,17 @@ in all of these - PC/SC is optional via `apdu4j-pcsc`.
 
 ```
 apdu4j-apdulette-pcsc  PCSCKitchenManager (Java 21+)
+    |       \
+apdu4j-apdulette    apdu4j-pcsc       Recipe/Chef + PC/SC readers
+    |               |       \
+    |          apdu4j-pcsc-sim  \     Synthesized card terminals
+    |               |          /
+apdu4j-core                          BIBO, APDUBIBO, BIBOSA, decorators, StatefulBIBO
     |
-apdu4j-apdulette       Recipe, Chef, Cookbook (Java 21+)
-    |
-apdu4j-pcsc            PC/SC readers, fluent API, thread safety
-    |
-apdu4j-pcsc-sim        Synthesized card terminals for testing
-    |
-apdu4j-core            BIBO, APDUBIBO, BIBOSA, decorators, StatefulBIBO
-    |
-apdu4j-prefs           Preference, Preferences, PreferenceProvider
+apdu4j-prefs                         Preference, Preferences, PreferenceProvider
 
-apdu4j-tool            Command line interface
-apdu4j-report          Aggregate test coverage
+apdu4j-tool                          Command line interface
+apdu4j-report                        Aggregate test coverage
 ```
 
 Use `apdu4j-pcsc` for desktop applications (includes `apdu4j-core` and `apdu4j-prefs` transitively). Use `apdu4j-core`
